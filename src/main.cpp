@@ -1454,7 +1454,7 @@ public:
         glEnableVertexAttribArray(0);
         glEnableVertexAttribArray(1);
 
-        struct mcol charimage_data = load_image("/home/mirko/Documents/Projects/Tuxtris/assets/processed/font.bin").value();
+        struct mcol charimage_data = load_image("assets/processed/font.bin").value();
         unsigned int chartexture;
         glGenTextures(1, &chartexture);
         glActiveTexture(GL_TEXTURE2);
@@ -1719,7 +1719,7 @@ int main() {
     LS = luaL_newstate();
     luaL_openlibs(LS);
 
-    if (luaL_dofile(LS, "/home/mirko/Documents/Projects/Tuxtris/settings.lua") != LUA_OK) {
+    if (luaL_dofile(LS, "settings.lua") != LUA_OK) {
         printf("Failed to open settings.lua");
         return 0;
     }

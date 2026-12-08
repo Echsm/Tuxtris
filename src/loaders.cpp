@@ -33,7 +33,7 @@ std::optional<unsigned int> load_shader(const char* path, GLenum shaderType, boo
     std::string as_str;
 
     if (appendBaseTextureFunction) {
-        std::ifstream functionfile("/home/mirko/Documents/Projects/Tuxtris/block.glsl");
+        std::ifstream functionfile("block.glsl");
         if (!functionfile.is_open())
         {
             std::cerr << "Failed to open shader: block.glsl" << '\n';
