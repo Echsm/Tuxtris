@@ -47,4 +47,4 @@ make
 
 # Configuration
 
-The Configuration is pretty easy there are two configuration files: `settings.lua` controls most configuration while `block.glsl` defines how the blocks are rendered. 
+The Configuration is pretty easy there are two configuration files: `settings.lua`  controls most configuration while `block.glsl` defines how the blocks are rendered. 
