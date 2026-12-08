@@ -11,7 +11,7 @@ font:
 
 release:
 	mkdir release
-	g++ src/main.cpp src/loaders.cpp src/miniaudio.cpp -I/usr/include/lua5.4 -Wl,-Bstatic -llua5.4 -Wl,-Bdynamic -lglfw -lepoxy -ldl -lpthread -lm -o Tuxtris
+	g++ src/main.cpp src/loaders.cpp src/miniaudio.cpp -I/usr/include/lua5.4 -Wl,-Bstatic -llua5.4 -Wl,-Bdynamic -lglfw -lepoxy -ldl -lpthread -lm -o release/Tuxtris
 	cp settings.lua release/settings.lua
 	cp -r assets release/assets
 	cp -r shaders release/shaders
