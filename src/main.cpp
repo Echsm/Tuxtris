@@ -1115,6 +1115,8 @@ public:
         lua_pop(LS, 1);
 
 
+
+
         printf("Started window\n");
         glfwSetErrorCallback(error_callback);
         if (!glfwInit()) {throw "Couldnt init glfw";}
@@ -1134,8 +1136,20 @@ public:
 
 
 
-        window = glfwCreateWindow(screen_width, screen_height, "Tetris++", fullscreen ? glfwGetPrimaryMonitor() :nullptr, nullptr);
+        window = glfwCreateWindow(screen_width, screen_height, "Tuxtris", fullscreen ? glfwGetPrimaryMonitor() :nullptr, nullptr);
         if (!window) {throw "Couldnt create window";}
+        int iconwidth, iconheight, nrChannels;
+        unsigned char *data = stbi_load("assets/icon256.bmp", &iconwidth, &iconheight, &nrChannels, STBI_rgb_alpha);
+        printf("DATA %d %d\n", iconwidth, iconheight);
+        GLFWimage icon;
+        icon.width = iconwidth;
+        icon.height = iconheight;
+        icon.pixels = data;
+        glfwSetWindowIcon(window, 1, &icon);
+        stbi_image_free(data);
+
+
+
         glfwSetKeyCallback(window, key_callback);
         glfwMakeContextCurrent(window);
         glfwSwapInterval(1); //VSYNC
@@ -1143,6 +1157,9 @@ public:
         int width, height;
         glfwGetFramebufferSize(window, &width, &height);
         glViewport(0, 0, width, height);
+
+
+
 
         printf("OpenGL: %s\n", glGetString(GL_VERSION));
         printf("Renderer: %s\n", glGetString(GL_RENDERER));
