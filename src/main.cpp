@@ -19,7 +19,7 @@
 #endif
 #include<miniaudio.h>
 #include "loaders.h"
-
+#include<filesystem>
 
 //enum pieces {
 
@@ -1124,7 +1124,7 @@ public:
         glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
         glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
         glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-
+        glfwWindowHintString(GLFW_WAYLAND_APP_ID,"io.github.tuxtris.Tuxtris");
         if (screen_width == 0 || screen_height == 0) {
 
             printf("reached\n");
@@ -1740,11 +1740,28 @@ int main() {
     LS = luaL_newstate();
     luaL_openlibs(LS);
 
-    if (luaL_dofile(LS, "settings.lua") != LUA_OK) {
+    #ifdef FLATPAK
+
+    if (!std::filesystem::exists(std::filesystem::path(std::getenv("XDG_CONFIG_HOME")) / "block.glsl")) {
+        std::filesystem::copy(std::filesystem::path("block.glsl"),std::filesystem::path(std::getenv("XDG_CONFIG_HOME")) / "block.glsl");
+    }
+
+    if (!std::filesystem::exists(std::filesystem::path(std::getenv("XDG_CONFIG_HOME")) / "settings.lua")) {
+        std::filesystem::copy(std::filesystem::path("settings.lua"),std::filesystem::path(std::getenv("XDG_CONFIG_HOME")) / "settings.lua");
+    }
+
+
+    if (luaL_dofile(LS, (std::filesystem::path(std::getenv("XDG_CONFIG_HOME")) / "settings.lua").string().data()) != LUA_OK) {
         printf("Failed to open settings.lua");
         return 0;
     }
 
+    #else
+    if (luaL_dofile(LS, "settings.lua") != LUA_OK) {
+        printf("Failed to open settings.lua");
+        return 0;
+    }
+    #endif
     lua_getglobal(LS, "SFX");
     plays_sound = lua_toboolean(LS, -1);
     lua_pop(LS, 1);

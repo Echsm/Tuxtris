@@ -50,6 +50,8 @@ modules:
         exec /app/bin/Tuxtris "$@"' > /app/bin/tuxtris-launcher
 
       - chmod +x /app/bin/tuxtris-launcher
+      - install -Dm644 io.github.tuxtris.Tuxtris.desktop /app/share/applications/io.github.tuxtris.Tuxtris.desktop
+      - install -Dm644 icon256.png /app/share/icons/hicolor/256x256/apps/io.github.tuxtris.Tuxtris.png
     sources:
       - type: dir
         path: .

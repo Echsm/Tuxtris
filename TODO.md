@@ -1,3 +1,3 @@
 Performance
-Flatpak proper locations for settings
+window 0 0 should use glfwGetMonitorWorkarea();
 package Appimage
