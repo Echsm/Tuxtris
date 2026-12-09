@@ -1,7 +1,3 @@
-recognize resolution
-
-Music
-Images
-
 Performance
-
+Flatpak proper locations for settings
+package Appimage

@@ -4,7 +4,28 @@ Tuxtris is a Block Stacking game that is Very configurable via a Lua file.
 
 Its Written with minimal Dependencies using C++ and OpenGL for Rendering GLFW for window Creation and input handling, miniaudio for playing sounds and stb_image for reading images.
 
+
+# Running
+
+To run Tuxtris you will need the following dependencies:
+
+```bash
+sudo apt install lua5.4
+sudo apt install libglfw3 libglfw3-wayland
+
+```
+
 # Building and running
+
+Dependencies:
+
+```bash
+sudo apt install lua5.4
+sudo apt install libglfw3 libglfw3-wayland
+
+```
+
+Build:
 
 ```bash
 git clone https://github.com/Echsm/Tuxtris.git
