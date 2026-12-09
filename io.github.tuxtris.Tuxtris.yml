@@ -1,0 +1,55 @@
+app-id: io.github.tuxtris.Tuxtris
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+command: tuxtris-launcher
+
+finish-args:
+  - --share=ipc
+  - --socket=x11
+  - --socket=wayland
+  - --device=dri
+  - --socket=pulseaudio
+
+modules:
+  - name: lua
+    buildsystem: simple
+    build-commands:
+      - make linux
+      - make install INSTALL_TOP=/app
+    sources:
+      - type: archive
+        url: https://www.lua.org/ftp/lua-5.4.8.tar.gz
+        sha256: 4f18ddae154e793e46eeab727c59ef1c0c0c2b744e7b94219710d76f530629ae
+
+  - name: glfw
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DBUILD_SHARED_LIBS=ON
+      - -DGLFW_BUILD_EXAMPLES=OFF
+      - -DGLFW_BUILD_TESTS=OFF
+      - -DGLFW_BUILD_DOCS=OFF
+    sources:
+      - type: git
+        url: https://github.com/glfw/glfw.git
+        tag: 3.4
+
+  - name: tuxtris
+    buildsystem: simple
+    build-commands:
+      - make flatpak-internal
+      - install -Dm755 Tuxtris /app/bin/Tuxtris
+
+      - mkdir -p /app/share/tuxtris
+      - cp -r assets shaders /app/share/tuxtris/
+      - install -Dm644 settings.lua /app/share/tuxtris/settings.lua
+      - install -Dm644 block.glsl /app/share/tuxtris/block.glsl
+      - |
+        echo '#!/bin/sh
+        cd /app/share/tuxtris
+        exec /app/bin/Tuxtris "$@"' > /app/bin/tuxtris-launcher
+
+      - chmod +x /app/bin/tuxtris-launcher
+    sources:
+      - type: dir
+        path: .

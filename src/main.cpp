@@ -12,7 +12,11 @@
 #include <random>
 #define STB_IMAGE_IMPLEMENTATION
 #include<stb/stb_image.h>
+#ifdef FLATPAK
+#include <lua.hpp>
+#else
 #include <lua5.4/lua.hpp>
+#endif
 #include<miniaudio.h>
 #include "loaders.h"
 
