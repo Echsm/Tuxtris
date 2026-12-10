@@ -51,6 +51,7 @@ modules:
 
       - chmod +x /app/bin/tuxtris-launcher
       - install -Dm644 flatpak/io.github.echsm.tuxtris.desktop /app/share/applications/io.github.echsm.tuxtris.desktop
+      - install -Dm644 flatpak/io.github.echsm.tuxtris.metainfo.xml /app/share/metainfo/io.github.echsm.tuxtris.metainfo.xml
       - install -Dm644 flatpak/io.github.echsm.tuxtris.png /app/share/icons/hicolor/256x256/apps/io.github.echsm.tuxtris.png
     sources:
       - type: git
