@@ -56,4 +56,4 @@ modules:
     sources:
       - type: git
         url: https://github.com/Echsm/Tuxtris.git
-        tag: v1.0.3
+        tag: v1.0.4
