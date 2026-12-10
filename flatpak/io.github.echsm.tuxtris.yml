@@ -1,4 +1,4 @@
-app-id: io.github.tuxtris.Tuxtris
+app-id: io.github.echsm.tuxtris
 runtime: org.freedesktop.Platform
 runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
@@ -50,9 +50,9 @@ modules:
         exec /app/bin/Tuxtris "$@"' > /app/bin/tuxtris-launcher
 
       - chmod +x /app/bin/tuxtris-launcher
-      - install -Dm644 io.github.tuxtris.Tuxtris.desktop /app/share/applications/io.github.tuxtris.Tuxtris.desktop
-      - install -Dm644 icon.png /app/share/icons/hicolor/256x256/apps/io.github.tuxtris.Tuxtris.png
+      - install -Dm644 flatpak/io.github.echsm.tuxtris.desktop /app/share/applications/io.github.echsm.tuxtris.desktop
+      - install -Dm644 flatpak/io.github.echsm.tuxtris.png /app/share/icons/hicolor/256x256/apps/io.github.echsm.tuxtris.png
     sources:
       - type: git
         url: https://github.com/Echsm/Tuxtris.git
-        tag: v1.0.2
+        tag: v1.0.3
