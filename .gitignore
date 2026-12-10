@@ -1,0 +1,16 @@
+out/
+out/*
+Tuxtris
+release/
+release/*
+release.zip
+*.zip
+build-dir/*
+build-dir/
+build-repo/*
+build-repo/
+Tuxtris.flatpak
+Tuxtris.zip
+flatpak/.flatpak-builder/
+flatpak/builddir/
+flatpak/build-dir/
