@@ -2,7 +2,7 @@ default:
 	g++ src/main.cpp src/loaders.cpp src/miniaudio.cpp -Iinclude -llua5.4 -lglfw -lepoxy -ldl -lpthread -lm -o Tuxtris
 
 flatpak:
-	flatpak-builder --repo=build-repo --force-clean build-dir io.github.tuxtris.Tuxtris.yml && flatpak build-bundle build-repo Tuxtris.flatpak io.github.tuxtris.Tuxtris
+	flatpak-builder --repo=build-repo --force-clean flatpak/build-dir flatpak/io.github.tuxtris.Tuxtris.yml && flatpak build-bundle build-repo Tuxtris.flatpak io.github.tuxtris.Tuxtris
 
 flatpak-internal:
 	g++ src/main.cpp src/loaders.cpp src/miniaudio.cpp -DFLATPAK \
