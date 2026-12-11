@@ -33,6 +33,7 @@ modules:
       - type: git
         url: https://github.com/glfw/glfw.git
         tag: 3.4
+        commit: a74efa0d5628b74adc0426af4c5710e287fa7c2c
 
   - name: tuxtris
     buildsystem: simple
@@ -56,4 +57,5 @@ modules:
     sources:
       - type: git
         url: https://github.com/Echsm/Tuxtris.git
-        tag: v1.0.4
+        tag: v1.0.5
+        commit: d9be9ac36ffb5bb70d5384f5f5d1b098fc5a480a

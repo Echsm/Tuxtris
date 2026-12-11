@@ -4,7 +4,9 @@
 
     <name>Tuxtris</name>
     <summary>A Lua configurable Tetromino stacking Game featuring a lot of Penguins</summary>
-    <developer_name>Mirko Bodenmüller</developer_name>
+    <developer id="io.github.echsm">
+        <name>Mirko Bodenmüller</name>
+    </developer>
     <metadata_license>CC0-1.0</metadata_license>
     <project_license>GPL-3.0-or-later</project_license>
 
@@ -12,6 +14,19 @@
         <control>keyboard</control>
         <control>gamepad</control>
     </supports>
+    <content_rating type="oars-1.1" />
+    <url type="bugtracker">https://github.com/Echsm/Tuxtris/issues</url>
+    <url type="homepage">https://github.com/Echsm/Tuxtris/</url>
+    <url type="contribute">https://github.com/Echsm/Tuxtris/</url>
+    <url type="vcs-browser">https://github.com/Echsm/Tuxtris/</url>
+    <releases>
+        <release version="1.0.5" date="2026-12-10">
+            <description>
+                <p>Release description</p>
+                <p>Initial Flathub Release</p>
+            </description>
+        </release>
+    </releases>
 
     <description>
         <p>Tuxtris is a Block Stacking game that is Very configurable via a Lua file.</p>

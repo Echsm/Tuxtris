@@ -1,3 +1,6 @@
-Performance
+Performance increase
 window 0 0 should use glfwGetMonitorWorkarea();
-package Appimage
+Shader Background mode (shader driven) (Fancy shaders)
+
+game::squares() should use chars
+game::squares() should be an Array

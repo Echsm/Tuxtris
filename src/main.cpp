@@ -1,3 +1,4 @@
+#include <chrono>
 #include<cstdio>
 #include<array>
 #include <cstdlib>
@@ -19,9 +20,26 @@
 #endif
 #include<miniaudio.h>
 #include "loaders.h"
-#include<filesystem>
 
-//enum pieces {
+class Timer {
+    private:
+        std::chrono::time_point<std::chrono::high_resolution_clock> starttime;
+        const char *tname;
+    public:
+
+        Timer(const char *name) {
+            tname = name;
+            starttime = std::chrono::high_resolution_clock::now();
+        }
+
+        ~Timer() {
+            const auto end = std::chrono::high_resolution_clock::now();
+            const std::chrono::duration<double> diff = end - starttime;
+            printf("Timer %s took\t%lfms\n", tname,  1000 * diff.count());
+        }
+
+};
+
 
 std::unordered_map<char, std::vector<char>> font_bitmaps = {
     {'T', {
@@ -144,6 +162,8 @@ std::unordered_map<char, std::vector<char>> font_bitmaps = {
         0,0,0,0,0,0,0,0,0,0,
     }}
 };
+
+
 
 
 std::vector<int> generate_font_squares(const char * text) {
@@ -495,8 +515,6 @@ class Game {
                     return arr;
             }();
 
-
-
             if (rows_cleared > 0 && rows_cleared <= 4)
             score += points[rows_cleared-1];
 
@@ -549,13 +567,12 @@ class Game {
 
 
         bool get_binmap_value(int row, int column) {
-
-            rotation_sys.positions.at(active_piece.type);
-
             return rotation_sys.positions.at(active_piece.type).at(active_piece.rotation).at(row).at(column);
         }
 
         bool piece_is_out_of_bounds() {
+
+
             for (int row = 0; row < 5; row++) {
                 for (int column = 0; column < 5; column++) {
                     int actual_row = row + active_piece.row;
@@ -610,6 +627,8 @@ class Game {
 
 
         bool piece_covers_position(int row, int column) {
+
+
             if (column < active_piece.column || column > active_piece.column+4) return false;
             else if (row < active_piece.row || row >active_piece.row + 4) return false;
 
@@ -878,78 +897,119 @@ class Game {
             if (lock_delay_system == MOVE_RESET) lock_delay_timer = lock_delay;
 
         }
-        std::vector<int> squares() {
+        std::array<int, 696> squares() {
+            Timer t("Squares");
 
+            //std::vector<int> out = {};
+            std::array<int, 696> out = {};
+            int idx = 0;
 
-            std::vector<int> out = {};
             if (gamestate == NOT_STARTED) return out;
+            //out.reserve(696);
+
+            if (has_pocket) {
+
+                if (pocket_piece.has_value()) {
+                    std::array<std::array<bool, 5>, 5> pocket_bitmap = rotation_sys.positions.at(pocket_piece.value()).at(0);
+                    for (int r = 0; r < 4; r++) {
+                        for (int c = 0; c < 4; c++) {
+                            if (pocket_piece.has_value() && pocket_bitmap.at(r).at(c)) {
+                                out[idx] = (c-6);
+                                out[idx+1] = (r+3);
+                                out[idx+2] = (pocket_piece.value());
+                                idx += 3;
+
+                            } else {
+                                out[idx] = (c-6);
+                                out[idx+1] = (r+3);
+                                out[idx+2] = (16);
+                                idx += 3;
 
 
+                            }
+                        }
+                    }
+                } else {
+                    for (int r = 0; r < 4; r++) {
+                        for (int c = 0; c < 4; c++) {
 
-            if (has_pocket && gamestate != NOT_STARTED) {
+
+                            out[idx] = (c-6);
+                            out[idx+1] = (r+3);
+                            out[idx+2] = (16);
+                            idx += 3;
+                        }
+                    }
+                }
+
+
+            }
+
+            if (show_queue) {
+                std::array<std::array<bool, 5>, 5> next_piece_bitmap = rotation_sys.positions.at(next_pieces.at(0)).at(0);
                 for (int r = 0; r < 4; r++) {
                     for (int c = 0; c < 4; c++) {
-                        if (pocket_piece.has_value() && rotation_sys.positions.at(pocket_piece.value()).at(0).at(r).at(c)) {
-                            out.push_back(c-6);
-                            out.push_back(r+3);
-                            out.push_back(pocket_piece.value());
+
+                        if (next_piece_bitmap.at(r).at(c)) {
+                            out[idx] = (c+12);
+                            out[idx+1] = (r+3);
+                            out[idx+2] = (next_pieces.at(0));
+                            idx += 3;
+
                         } else {
-                            out.push_back(c-6);
-                            out.push_back(r+3);
-                            out.push_back(16);
+
+                            out[idx] = (c+12);
+                            out[idx+1] = (r+3);
+                            out[idx+2] =16;
+                            idx += 3;
+
                         }
                     }
                 }
             }
 
-
-            if (show_queue && gamestate != NOT_STARTED) {
-                for (int r = 0; r < 4; r++) {
-                    for (int c = 0; c < 4; c++) {
-
-                        if (rotation_sys.positions.at(next_pieces.at(0)).at(0).at(r).at(c)) {
-                            out.push_back(c+12);
-                            out.push_back(r+3);
-                            out.push_back(next_pieces.at(0));
-                        } else {
-                            out.push_back(c+12);
-                            out.push_back(r+3);
-                            out.push_back(16);
-                        }
-                    }
-                }
-            }
-
-
-            for (int row = 0; row < 22; row++) {
+            for (int row = 2; row < 22; row++) {
                 for (int column = 0; column < 10; column++) {
                     if (field.at(row).at(column) != 0) {
-                        out.push_back(column);
-                        out.push_back(row);
-                        out.push_back(field.at(row).at(column));
+
+                        out[idx] = (column);
+                        out[idx+1] = (row);
+                        out[idx+2] = (field.at(row).at(column));
+                        idx += 3;
 
                     } else if (piece_covers_position(row, column) && gamestate != BLOCK_OUT) {
-                        out.push_back(column);
-                        out.push_back(row);
-                        out.push_back(active_piece.type);
 
+                        out[idx] = (column);
+                        out[idx+1] = (row);
+                        out[idx+2] = (active_piece.type);
+                        idx += 3;
 
                     } else if (render_shadow && is_in_drop_preview(row, column)  && gamestate != BLOCK_OUT) {
-                        out.push_back(column);
-                        out.push_back(row);
-                        out.push_back(8);
+
+
+                        out[idx] = (column);
+                        out[idx+1] = (row);
+                        out[idx+2] = (8);
+                        idx += 3;
 
                     } else if (highlight_col && is_in_column_highlight(column)  && gamestate != BLOCK_OUT) {
-                        out.push_back(column);
-                        out.push_back(row);
-                        out.push_back(active_piece.type + 200);
+                        out[idx] = (column);
+                        out[idx+1] = (row);
+                        out[idx+2] = (active_piece.type + 200);
+                        idx += 3;
                     } else {
-                        out.push_back(column);
-                        out.push_back(row);
-                        out.push_back(16);
+                        out[idx] = (column);
+                        out[idx+1] = (row);
+                        out[idx+2] = (16);
+                        idx += 3;
                     }
                 }
             }
+
+
+        for (int i = 0; i < out.size(); i += 3) {
+            printf("%d, %d ,%d\n",out[i], out[i+1], out[i+2]);
+        }
         return out;
 
 
@@ -1014,6 +1074,7 @@ class Game {
         }
 
         void run(double time) {
+
             if (gamestate != RUNNING) return;
 
             static double last_drop = 0.0;
@@ -1508,7 +1569,8 @@ public:
 
 
 
-        std::vector<int> sq;
+        //std::vector<int> sq;
+        std::array<int, 696> sq;
 
         std::vector<int> txt;
 
