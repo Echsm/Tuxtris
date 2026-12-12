@@ -19,7 +19,7 @@ uniform vec3 colorT;
 void main()
 {
     vec3 color;
-    switch (type % 100) {
+    switch (type % 50) {
         case 1: // I
             color = colorI; //vec3(0.0, 1.0, 1.0);
             break;

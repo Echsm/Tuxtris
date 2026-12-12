@@ -25,7 +25,7 @@ const vec3 iceColor = vec3(0.839, 1.0, 0.98);
 void main()
 {
     vec3 color;
-    switch (type % 100) {
+    switch (type % 50) {
         case 1: // I
             color = colorI; //vec3(0.0, 1.0, 1.0);
             break;
@@ -60,11 +60,11 @@ void main()
 
         //vec3 colored = texture(ourTexture, texturePos).x * fragColor;
 
-        if (type > 200 ) {
+        if (type > 100 ) {
 
             FragColor = vec4(color.x, color.y, color.z, 0.25);
         }
-        else if (type < 100) {
+        else if (type < 50) {
             FragColor = vec4(colored.x, colored.y, colored.z, 1.0);
         } else {
             float distance_to_center = distance(vec2(0.5, 0.5), texturePos) * 1.4;

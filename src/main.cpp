@@ -429,7 +429,7 @@ class Game {
                     marked = true;
                     line_cleared_timer = line_clear_time;
                     for(int j = 0; j < 10; j++) {
-                        field.at(i).at(j) += 100;
+                        field.at(i).at(j) += 50;
                         }
                     }
                 }
@@ -441,7 +441,7 @@ class Game {
         void clear_marked() {
             int number_cleared = 0;
             for (int i = 0; i < 22; i++) {
-                if (field.at(i).at(0) > 100) {
+                if (field.at(i).at(0) > 50) {
 
 
                     shards.reserve(shards.size() + 40);
@@ -520,22 +520,48 @@ class Game {
 
 
         }
-        bool is_in_drop_preview(int row, int column) {
-            int counter = 0;
-            while (true) {
-                active_piece.row++;
-                if (piece_collides() || piece_is_out_of_bounds()) {
-                    active_piece.row--;
-                    break;
+
+        int field_hash() {
+            int c = 0;
+            for (int i = 0; i < field.size(); i++) {
+                for (int j = 0; j <field.at(0).size(); j++) {
+                    c += field[i][j];
                 }
-                counter++;
             }
+            return c;
+        }
 
 
-            active_piece.row -= counter;
+        bool is_in_drop_preview(int row, int column) {
+            if (column < active_piece.column || column >active_piece.column + 4) return false;
+            static int lastRow = 0;
+            static int lastCol = 0;
+            static int hash = 0;
+            static int last_counter = 0;
+            static int last_rot = 0;
 
+            int counter = 0;
+            int current_hash = field_hash();
+            if (lastRow == active_piece.row && lastCol == active_piece.column && hash == current_hash && last_rot == active_piece.rotation) {
+                counter = last_counter;
+            } else {
 
+                while (true) {
+                    active_piece.row++;
+                    if (piece_collides() || piece_is_out_of_bounds()) {
+                        active_piece.row--;
+                        break;
+                    }
+                    counter++;
+                }
+                active_piece.row -= counter;
 
+                lastRow = active_piece.row;
+                lastCol = active_piece.column;
+                hash = current_hash;
+                last_counter = counter;
+                last_rot = active_piece.rotation;
+            }
             return piece_covers_position(row-counter, column);
 
 
@@ -897,11 +923,10 @@ class Game {
             if (lock_delay_system == MOVE_RESET) lock_delay_timer = lock_delay;
 
         }
-        std::array<int, 696> squares() {
-            Timer t("Squares");
+        std::array<int8_t, 696> squares() {
 
             //std::vector<int> out = {};
-            std::array<int, 696> out = {};
+            std::array<int8_t, 696> out = {};
             int idx = 0;
 
             if (gamestate == NOT_STARTED) return out;
@@ -995,7 +1020,7 @@ class Game {
                     } else if (highlight_col && is_in_column_highlight(column)  && gamestate != BLOCK_OUT) {
                         out[idx] = (column);
                         out[idx+1] = (row);
-                        out[idx+2] = (active_piece.type + 200);
+                        out[idx+2] = (active_piece.type + 100);
                         idx += 3;
                     } else {
                         out[idx] = (column);
@@ -1007,9 +1032,7 @@ class Game {
             }
 
 
-        for (int i = 0; i < out.size(); i += 3) {
-            printf("%d, %d ,%d\n",out[i], out[i+1], out[i+2]);
-        }
+
         return out;
 
 
@@ -1501,11 +1524,10 @@ public:
         unsigned int shaderProgram = compose_program("shaders/blocks/vertex.glsl", "shaders/blocks/geometry.glsl","shaders/blocks/fragment.glsl", true).value();
         glUseProgram(shaderProgram);
 
-        glVertexAttribIPointer(0, 2, GL_INT, 3 * sizeof(int), (void*) 0);
-        glVertexAttribIPointer(1, 1, GL_INT, 3 * sizeof(int), (void*) (2 * sizeof(int)));//Position Attribute
+        glVertexAttribIPointer(0, 2, GL_BYTE, 3 * sizeof(int8_t), (void*) 0);
+        glVertexAttribIPointer(1, 1, GL_BYTE, 3 * sizeof(int8_t), (void*) (2 * sizeof(int8_t)));//Position Attribute
         glEnableVertexAttribArray(0);
         glEnableVertexAttribArray(1);
-
 
 
         glGenVertexArrays(1, &bgVAO);
@@ -1570,7 +1592,7 @@ public:
 
 
         //std::vector<int> sq;
-        std::array<int, 696> sq;
+        std::array<int8_t, 696> sq;
 
         std::vector<int> txt;
 
