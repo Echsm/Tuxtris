@@ -52,7 +52,7 @@ void main()
             break;
     };
 
-    if (type == 16) {
+    if (type == 0) {
         FragColor = vec4(0.0, 0.0, 0.0, 0.5);
     } else {
 

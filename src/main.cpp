@@ -6,7 +6,6 @@
 #include <unordered_map>
 #include <deque>
 #include <queue>
-#include <iostream>
 #include <algorithm>
 #include <epoxy/gl.h>
 #include<GLFW/glfw3.h>
@@ -24,17 +23,31 @@
 class Timer {
     private:
         std::chrono::time_point<std::chrono::high_resolution_clock> starttime;
+        std::chrono::time_point<std::chrono::high_resolution_clock> last;
         const char *tname;
+        int level = 0;
     public:
+        void time(const char *name) {
+            const auto end = std::chrono::high_resolution_clock::now();
+            const std::chrono::duration<double> diff = end - last;
+            last = end;
 
-        Timer(const char *name) {
+            printf("Timer::timer(%s)\t%lfms\n", name, diff.count() * 1000);
+        }
+
+
+        Timer(const char *name, int l) {
             tname = name;
+            level = l;
             starttime = std::chrono::high_resolution_clock::now();
+            last = starttime;
         }
 
         ~Timer() {
             const auto end = std::chrono::high_resolution_clock::now();
             const std::chrono::duration<double> diff = end - starttime;
+
+            for (int i = 0; i < level; i++) putchar('\t');
             printf("Timer %s took\t%lfms\n", tname,  1000 * diff.count());
         }
 
@@ -318,7 +331,7 @@ class Game {
         std::deque<enum pieces> next_pieces;
         bool can_pocket = true;
         std::queue<enum pieces> pieces_queue;
-        std::array<std::array<int, 10>, 22> field = {};
+        std::array<std::array<int8_t, 10>, 22> field = {};
         std::queue<pieces> queue;
         struct piece active_piece;
         double lock_delay_timer;
@@ -917,11 +930,9 @@ class Game {
         }
 
         void move_right() {
-
             active_piece.column++;
             if (piece_is_out_of_bounds() || piece_collides()) {active_piece.column--; return;}
             if (lock_delay_system == MOVE_RESET) lock_delay_timer = lock_delay;
-
         }
         std::array<int8_t, 696> squares() {
 
@@ -930,7 +941,6 @@ class Game {
             int idx = 0;
 
             if (gamestate == NOT_STARTED) return out;
-            //out.reserve(696);
 
             if (has_pocket) {
 
@@ -947,7 +957,7 @@ class Game {
                             } else {
                                 out[idx] = (c-6);
                                 out[idx+1] = (r+3);
-                                out[idx+2] = (16);
+                                out[idx+2] = (0);
                                 idx += 3;
 
 
@@ -961,7 +971,7 @@ class Game {
 
                             out[idx] = (c-6);
                             out[idx+1] = (r+3);
-                            out[idx+2] = (16);
+                            out[idx+2] = (0);
                             idx += 3;
                         }
                     }
@@ -985,7 +995,7 @@ class Game {
 
                             out[idx] = (c+12);
                             out[idx+1] = (r+3);
-                            out[idx+2] =16;
+                            out[idx+2] =0;
                             idx += 3;
 
                         }
@@ -995,37 +1005,22 @@ class Game {
 
             for (int row = 2; row < 22; row++) {
                 for (int column = 0; column < 10; column++) {
-                    if (field.at(row).at(column) != 0) {
-
-                        out[idx] = (column);
-                        out[idx+1] = (row);
-                        out[idx+2] = (field.at(row).at(column));
+                    out[idx] = (column);
+                    out[idx+1] = (row);
+                    if (field[row][column] != 0) {
+                        out[idx+2] = (field[row][column]);
                         idx += 3;
-
                     } else if (piece_covers_position(row, column) && gamestate != BLOCK_OUT) {
-
-                        out[idx] = (column);
-                        out[idx+1] = (row);
                         out[idx+2] = (active_piece.type);
                         idx += 3;
-
                     } else if (render_shadow && is_in_drop_preview(row, column)  && gamestate != BLOCK_OUT) {
-
-
-                        out[idx] = (column);
-                        out[idx+1] = (row);
                         out[idx+2] = (8);
                         idx += 3;
-
                     } else if (highlight_col && is_in_column_highlight(column)  && gamestate != BLOCK_OUT) {
-                        out[idx] = (column);
-                        out[idx+1] = (row);
                         out[idx+2] = (active_piece.type + 100);
                         idx += 3;
                     } else {
-                        out[idx] = (column);
-                        out[idx+1] = (row);
-                        out[idx+2] = (16);
+                        out[idx+2] = 0;
                         idx += 3;
                     }
                 }
@@ -1097,7 +1092,6 @@ class Game {
         }
 
         void run(double time) {
-
             if (gamestate != RUNNING) return;
 
             static double last_drop = 0.0;
@@ -1204,18 +1198,19 @@ public:
         printf("Started window\n");
         glfwSetErrorCallback(error_callback);
         if (!glfwInit()) {throw "Couldnt init glfw";}
-
         glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
         glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
         glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
         glfwWindowHintString(GLFW_WAYLAND_APP_ID,"io.github.tuxtris.Tuxtris");
         if (screen_width == 0 || screen_height == 0) {
 
-            printf("reached\n");
-            const GLFWvidmode * mode = glfwGetVideoMode(glfwGetPrimaryMonitor());
+            //const GLFWvidmode * mode = glfwGetVideoMode(glfwGetPrimaryMonitor());
+            //screen_width = mode->width;
+            //screen_height = mode->height;
 
-            screen_width = mode->width;
-            screen_height = mode->height;
+            GLFWmonitor *monitor = glfwGetPrimaryMonitor();
+            int x, y;
+            glfwGetMonitorWorkarea(monitor, &x, &y, &screen_width, &screen_height);
         }
 
 
@@ -1474,9 +1469,6 @@ public:
     unsigned int bgVAO;
     unsigned int bgVBO; //Vertex Buffer Object
 
-
-
-
     unsigned int charVAO;
     unsigned int charVBO; //Vertex Buffer Object
 
@@ -1488,12 +1480,8 @@ public:
     unsigned int fontVBO; //Vertex Buffer Object
 
     void loop() {
-
-
-
         glGenVertexArrays(1, &shardVAO);
         glBindVertexArray(shardVAO);
-
         glGenBuffers(1, &shardVBO);
         glBindBuffer(GL_ARRAY_BUFFER, shardVBO);
         //glBufferData(GL_ARRAY_BUFFER, sizeof(shardData) * shards.size(), shards.data(), GL_DYNAMIC_DRAW); //DYNAMIC DRAW later
@@ -1657,18 +1645,21 @@ public:
         lua_pop(LS, 1);
 
 
+        glfwSwapBuffers(window);
 
         while (!glfwWindowShouldClose(window)) {
+
+
+
+
             if (ma_sound_at_end(&music)) {
                 music_ptr = (music_ptr + 1) % songs.size();
                 play_music(songs.at(music_ptr));
-
-
             }
 
-
-
             handle_input();
+
+
             game.run(glfwGetTime());
 
 
@@ -1676,21 +1667,23 @@ public:
                 new_image(game.level);
                 level = game.level;
             }
+
+
+
+
+
             glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
             glClear(GL_COLOR_BUFFER_BIT);
 
-
             glUseProgram(bgProgram);
-
             glUniform1i(glGetUniformLocation(bgProgram, "ourTexture"),1);
             glBindVertexArray(bgVAO);
             glBindBuffer(GL_ARRAY_BUFFER, bgVBO);
             glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 
 
+
             sq = game.squares();
-
-
             glUseProgram(shaderProgram);
             glBindVertexArray(VAO);
             glBindBuffer(GL_ARRAY_BUFFER, VBO);
@@ -1702,9 +1695,9 @@ public:
             glDrawArrays(GL_POINTS, 0, sq.size()/3);
 
 
+
             if (game.gamestate == NOT_STARTED || game_started_time - glfwGetTime() > -2.0) {
                 glUseProgram(fontProgram);
-
                 glBindVertexArray(fontVAO);
                 glBindBuffer(GL_ARRAY_BUFFER, fontVBO);
                 glBufferData(GL_ARRAY_BUFFER, fsq.size() * sizeof(int), fsq.data(), GL_DYNAMIC_DRAW);
@@ -1752,21 +1745,19 @@ public:
 
 
 
+            if (game.shards.size() > 0) {
+                glUseProgram(shardProgram);
+                glBindVertexArray(shardVAO);
+                glBindBuffer(GL_ARRAY_BUFFER, shardVBO);
+                glBufferData(GL_ARRAY_BUFFER, sizeof(shardData) * game.shards.size(), game.shards.data(), GL_DYNAMIC_DRAW); //this should only be done if shards is actually updated!
 
+                int timelocation = glGetUniformLocation(shardProgram, "current_time");
+                glUniform1f(timelocation, (float) glfwGetTime());
+                glUniform1f(glGetUniformLocation(shardProgram, "aspect_ratio"), get_aspect_ratio());
 
-
-
-            glUseProgram(shardProgram);
-            glBindVertexArray(shardVAO);
-            glBindBuffer(GL_ARRAY_BUFFER, shardVBO);
-            glBufferData(GL_ARRAY_BUFFER, sizeof(shardData) * game.shards.size(), game.shards.data(), GL_DYNAMIC_DRAW); //DYNAMIC DRAW later
-
-            int timelocation = glGetUniformLocation(shardProgram, "current_time");
-            glUniform1f(timelocation, (float) glfwGetTime());
-            glUniform1f(glGetUniformLocation(shardProgram, "aspect_ratio"), get_aspect_ratio());
-
-            glDisable(GL_CULL_FACE);
-            glDrawArraysInstanced(GL_POINTS, 0, 8,game.shards.size());
+                glDisable(GL_CULL_FACE);
+                glDrawArraysInstanced(GL_POINTS, 0, 8,game.shards.size());
+            }
 
 
 
@@ -1805,11 +1796,16 @@ public:
                 glDrawArrays(GL_POINTS, 0, txt.size()/ 3);
             }
 
-            GLenum err = glGetError();
-            if (err != GL_NO_ERROR) std::cout << "OpenGL Error: " << err << std::endl;
+            //GLenum err = glGetError();
+            //if (err != GL_NO_ERROR) std::cout << "OpenGL Error: " << err << std::endl;
             glfwSwapBuffers(window);
+
+
             glfwPollEvents();
-            framecount++;
+
+
+            //framecount++;
+
         }
     }
 };
