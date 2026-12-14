@@ -1204,9 +1204,6 @@ public:
         glfwWindowHintString(GLFW_WAYLAND_APP_ID,"io.github.tuxtris.Tuxtris");
         if (screen_width == 0 || screen_height == 0) {
 
-            //const GLFWvidmode * mode = glfwGetVideoMode(glfwGetPrimaryMonitor());
-            //screen_width = mode->width;
-            //screen_height = mode->height;
 
             GLFWmonitor *monitor = glfwGetPrimaryMonitor();
             int x, y;
@@ -1254,8 +1251,9 @@ public:
 
 
 
-    void new_image(int level) {
 
+    bool simpleBG = true;
+    void new_image(int level) {
         static std::vector<const char *> filenames = [] {
             static std::vector<const char *> v;
 
@@ -1280,22 +1278,34 @@ public:
         //static image names
 
 
-        glBindVertexArray(bgVAO);
-        glBindBuffer(GL_ARRAY_BUFFER, bgVBO);
+        std::string filename = std::string(filenames.at(level % filenames.size()));
 
+        if (filename.substr(filename.length()-4, filename.length()) == std::basic_string("glsl")) {
+            simpleBG = false;
+            bgfancystarttime = glfwGetTime();
+            if (bgfancyProgram != 0) {
+                glDeleteProgram(bgfancyProgram);
+            }
+            bgfancyProgram = compose_program("shaders/background/vertex.glsl",filename.data()).value();
+            glVertexAttribIPointer(0, 2, GL_INT, 2 * sizeof(int), (void*) 0);
+            glEnableVertexAttribArray(0);
+        } else {
+            simpleBG = true;
 
-        int width, height, nrChannels;
-        unsigned char *data = stbi_load(filenames.at(level % filenames.size()), &width, &height, &nrChannels, STBI_rgb);
+            glBindVertexArray(bgVAO);
+            glBindBuffer(GL_ARRAY_BUFFER, bgVBO);
+            int width, height, nrChannels;
+            unsigned char *data = stbi_load(filenames.at(level % filenames.size()), &width, &height, &nrChannels, STBI_rgb);
+            unsigned int bgtexture;
+            glGenTextures(1, &bgtexture);
+            glActiveTexture(GL_TEXTURE1);
+            glBindTexture(GL_TEXTURE_2D, bgtexture);
+            glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+            glGenerateMipmap(GL_TEXTURE_2D);
+            stbi_image_free(data);
+        }
 
-        unsigned int bgtexture;
-        glGenTextures(1, &bgtexture);
-        glActiveTexture(GL_TEXTURE1);
-        glBindTexture(GL_TEXTURE_2D, bgtexture);
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
-        glGenerateMipmap(GL_TEXTURE_2D);
-
-        stbi_image_free(data);
 
     }
 
@@ -1469,6 +1479,10 @@ public:
     unsigned int bgVAO;
     unsigned int bgVBO; //Vertex Buffer Object
 
+    unsigned int bgfancyVAO;
+    unsigned int bgfancyVBO; //Vertex Buffer Object
+
+
     unsigned int charVAO;
     unsigned int charVBO; //Vertex Buffer Object
 
@@ -1478,6 +1492,9 @@ public:
 
     unsigned int fontVAO;
     unsigned int fontVBO; //Vertex Buffer Object
+
+    unsigned int bgfancyProgram = 0;
+    double bgfancystarttime = 0;
 
     void loop() {
         glGenVertexArrays(1, &shardVAO);
@@ -1523,10 +1540,17 @@ public:
         int bgvertices[8] {-1,1,1,1,-1,-1,1,-1};
         glGenBuffers(1, &bgVBO);
         glBindBuffer(GL_ARRAY_BUFFER, bgVBO);
-        glBufferData(GL_ARRAY_BUFFER, sizeof(bgvertices), bgvertices, GL_DYNAMIC_DRAW); //DYNAMIC DRAW later
+        glBufferData(GL_ARRAY_BUFFER, sizeof(bgvertices), bgvertices, GL_DYNAMIC_DRAW);
         unsigned int bgProgram = compose_program("shaders/background/vertex.glsl","shaders/background/fragment.glsl").value();
         glVertexAttribIPointer(0, 2, GL_INT, 2 * sizeof(int), (void*) 0);
         glEnableVertexAttribArray(0);
+
+        glGenVertexArrays(1, &bgfancyVAO);
+        glBindVertexArray(bgfancyVAO);
+        glGenBuffers(1, &bgfancyVBO);
+        glBindBuffer(GL_ARRAY_BUFFER, bgfancyVBO);
+        glBufferData(GL_ARRAY_BUFFER, sizeof(bgvertices), bgvertices, GL_DYNAMIC_DRAW);
+
 
 
         new_image(0);
@@ -1675,11 +1699,21 @@ public:
             glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
             glClear(GL_COLOR_BUFFER_BIT);
 
-            glUseProgram(bgProgram);
-            glUniform1i(glGetUniformLocation(bgProgram, "ourTexture"),1);
-            glBindVertexArray(bgVAO);
-            glBindBuffer(GL_ARRAY_BUFFER, bgVBO);
-            glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+
+            if (simpleBG) {
+                glUseProgram(bgProgram);
+                glUniform1i(glGetUniformLocation(bgProgram, "ourTexture"),1);
+                glBindVertexArray(bgVAO);
+                glBindBuffer(GL_ARRAY_BUFFER, bgVBO);
+                glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+            } else {
+                glUseProgram(bgfancyProgram);
+                glUniform1f(glGetUniformLocation(bgfancyProgram, "time"),(float) (glfwGetTime() - bgfancystarttime));
+
+                glBindVertexArray(bgfancyVAO);
+                glBindBuffer(GL_ARRAY_BUFFER, bgfancyVBO);
+                glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+            }
 
 
 
