@@ -209,6 +209,8 @@ ROTATION_SYSTEM = {
 
 BG_IMAGE_FILES = {
 "assets/bg/0.glsl",
+
+"assets/bg/1.glsl",
 "assets/bg/1.jpeg",
 "assets/bg/2.jpeg",
 "assets/bg/3.jpeg",

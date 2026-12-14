@@ -123,9 +123,6 @@ std::optional<unsigned int> compose_program(const char* vertex, const char* geom
     return program;
     }
 
-
-
-
 std::optional<struct mcol> load_image(const char *filename) {
     std::ifstream file(filename, std::ios::binary);
     if (!file) {
