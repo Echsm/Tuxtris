@@ -1,26 +1,37 @@
 #version 330 core
 //uniform mat4 MVP;
 
-layout (location = 0) in ivec2 position;
-layout (location = 1) in int type;
+//layout (location = 0) in ivec2 position;
+layout (location = 0) in int type;
 
 
 flat out int piece_type;
 
 uniform float aspect_ratio;
 
+
+uniform ivec2 startpos;
+uniform int rowsize;
+uniform int startid;
 void main() {
+
+
     piece_type = type;
 
     //    -0.8 + 0.1
     //const float aspect_ratio = 16.0/9.0;
+
+    int adjusted_id = gl_VertexID - startid;
+
+    int posx = (adjusted_id % rowsize);
+    int posy = ((adjusted_id - posx) / rowsize);
     float size_y = 2.0 / 20.0;
     float size_x = size_y / aspect_ratio;
 
 
     gl_Position = vec4(
-        size_x *(position.x - 4.5),//(2.0 * (position.x/10.0)  - 1.0) * (9.0/32.0) + (2.0/10.0/2.0),
-        -size_y * (position.y - 2.0 + 0.5) + 1.0,//-(2.0* (position.y-2)/20.0-1.0  +  (2.0/20.0/2.0)),
+        size_x *(posx + startpos.x - 4.5),//(2.0 * (position.x/10.0)  - 1.0) * (9.0/32.0) + (2.0/10.0/2.0),
+        -size_y * (posy + startpos.y + 0.5) + 1.0,//-(2.0* (position.y-2)/20.0-1.0  +  (2.0/20.0/2.0)),
         0.0,
         1.0
     );

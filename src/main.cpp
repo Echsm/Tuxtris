@@ -19,7 +19,7 @@
 #endif
 #include<miniaudio.h>
 #include "loaders.h"
-
+#include<cstring>
 class Timer {
     private:
         std::chrono::time_point<std::chrono::high_resolution_clock> starttime;
@@ -934,98 +934,53 @@ class Game {
             if (piece_is_out_of_bounds() || piece_collides()) {active_piece.column--; return;}
             if (lock_delay_system == MOVE_RESET) lock_delay_timer = lock_delay;
         }
-        std::array<int8_t, 696> squares() {
+        std::array<int8_t, 232> squares() {
 
             //std::vector<int> out = {};
-            std::array<int8_t, 696> out = {};
+            std::array<int8_t, 232> out = {};
+
+
+            memcpy(out.data(), &field.at(2) , 200);
             int idx = 0;
 
             if (gamestate == NOT_STARTED) return out;
 
-            if (has_pocket) {
 
-                if (pocket_piece.has_value()) {
+            for (int row = 2; row < 22; row++) {
+                for (int column = 0; column < 10; column++) {
+                    if (field[row][column] != 0) {
+                        //out[idx] = (field[row][column]);
+                    } else if (piece_covers_position(row, column) && gamestate != BLOCK_OUT) {
+                        out[idx] = (active_piece.type);
+                    } else if (render_shadow && is_in_drop_preview(row, column)  && gamestate != BLOCK_OUT) {
+                        out[idx] = (8);
+                    } else if (highlight_col && is_in_column_highlight(column)  && gamestate != BLOCK_OUT) {
+                        out[idx] = (active_piece.type + 100);
+                    }
+                    idx++;
+                }
+            }
+
+            if (has_pocket && pocket_piece.has_value()) {
                     std::array<std::array<bool, 5>, 5> pocket_bitmap = rotation_sys.positions.at(pocket_piece.value()).at(0);
                     for (int r = 0; r < 4; r++) {
                         for (int c = 0; c < 4; c++) {
-                            if (pocket_piece.has_value() && pocket_bitmap.at(r).at(c)) {
-                                out[idx] = (c-6);
-                                out[idx+1] = (r+3);
-                                out[idx+2] = (pocket_piece.value());
-                                idx += 3;
-
-                            } else {
-                                out[idx] = (c-6);
-                                out[idx+1] = (r+3);
-                                out[idx+2] = (0);
-                                idx += 3;
-
-
-                            }
+                            if (pocket_piece.has_value() && pocket_bitmap.at(r).at(c)) out[idx] = (pocket_piece.value());
+                            idx++ ;
                         }
                     }
-                } else {
-                    for (int r = 0; r < 4; r++) {
-                        for (int c = 0; c < 4; c++) {
-
-
-                            out[idx] = (c-6);
-                            out[idx+1] = (r+3);
-                            out[idx+2] = (0);
-                            idx += 3;
-                        }
-                    }
-                }
-
-
-            }
+            } else idx += 16;
 
             if (show_queue) {
                 std::array<std::array<bool, 5>, 5> next_piece_bitmap = rotation_sys.positions.at(next_pieces.at(0)).at(0);
                 for (int r = 0; r < 4; r++) {
                     for (int c = 0; c < 4; c++) {
+                        if (next_piece_bitmap.at(r).at(c)) out[idx] = (next_pieces.at(0));
+                        idx++;
 
-                        if (next_piece_bitmap.at(r).at(c)) {
-                            out[idx] = (c+12);
-                            out[idx+1] = (r+3);
-                            out[idx+2] = (next_pieces.at(0));
-                            idx += 3;
-
-                        } else {
-
-                            out[idx] = (c+12);
-                            out[idx+1] = (r+3);
-                            out[idx+2] =0;
-                            idx += 3;
-
-                        }
                     }
                 }
             }
-
-            for (int row = 2; row < 22; row++) {
-                for (int column = 0; column < 10; column++) {
-                    out[idx] = (column);
-                    out[idx+1] = (row);
-                    if (field[row][column] != 0) {
-                        out[idx+2] = (field[row][column]);
-                        idx += 3;
-                    } else if (piece_covers_position(row, column) && gamestate != BLOCK_OUT) {
-                        out[idx+2] = (active_piece.type);
-                        idx += 3;
-                    } else if (render_shadow && is_in_drop_preview(row, column)  && gamestate != BLOCK_OUT) {
-                        out[idx+2] = (8);
-                        idx += 3;
-                    } else if (highlight_col && is_in_column_highlight(column)  && gamestate != BLOCK_OUT) {
-                        out[idx+2] = (active_piece.type + 100);
-                        idx += 3;
-                    } else {
-                        out[idx+2] = 0;
-                        idx += 3;
-                    }
-                }
-            }
-
 
 
         return out;
@@ -1228,7 +1183,7 @@ public:
 
         glfwSetKeyCallback(window, key_callback);
         glfwMakeContextCurrent(window);
-        glfwSwapInterval(1); //VSYNC
+        glfwSwapInterval(0); //VSYNC
         glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
         int width, height;
         glfwGetFramebufferSize(window, &width, &height);
@@ -1529,10 +1484,10 @@ public:
         unsigned int shaderProgram = compose_program("shaders/blocks/vertex.glsl", "shaders/blocks/geometry.glsl","shaders/blocks/fragment.glsl", true).value();
         glUseProgram(shaderProgram);
 
-        glVertexAttribIPointer(0, 2, GL_BYTE, 3 * sizeof(int8_t), (void*) 0);
-        glVertexAttribIPointer(1, 1, GL_BYTE, 3 * sizeof(int8_t), (void*) (2 * sizeof(int8_t)));//Position Attribute
+        glVertexAttribIPointer(0, 1, GL_BYTE, 1 * sizeof(int8_t), (void*) 0);
+        //glVertexAttribIPointer(1, 1, GL_BYTE, 3 * sizeof(int8_t), (void*) (2 * sizeof(int8_t)));
         glEnableVertexAttribArray(0);
-        glEnableVertexAttribArray(1);
+        //glEnableVertexAttribArray(1);
 
 
         glGenVertexArrays(1, &bgVAO);
@@ -1604,7 +1559,7 @@ public:
 
 
         //std::vector<int> sq;
-        std::array<int8_t, 696> sq;
+        std::array<int8_t, 232> sq;
 
         std::vector<int> txt;
 
@@ -1670,9 +1625,7 @@ public:
 
 
         glfwSwapBuffers(window);
-
         while (!glfwWindowShouldClose(window)) {
-
 
 
 
@@ -1726,7 +1679,28 @@ public:
             int freezeprogressLocation = glGetUniformLocation(shaderProgram, "freeze_animation_progress");
             glUniform1f(freezeprogressLocation, (game.line_clear_time-game.line_cleared_timer)/game.line_clear_time);
             glUniform1f(glGetUniformLocation(shaderProgram, "aspect_ratio"), get_aspect_ratio());
-            glDrawArrays(GL_POINTS, 0, sq.size()/3);
+
+
+            //glDrawArrays(GL_POINTS, 0, 232);
+
+
+
+            glUniform2i(glGetUniformLocation(shaderProgram, "startpos"), 0,0);
+            glUniform1i(glGetUniformLocation(shaderProgram, "rowsize"), 10);
+            glUniform1i(glGetUniformLocation(shaderProgram, "startid"), 0);
+
+
+            glDrawArrays(GL_POINTS, 0, 200);
+            glUniform2i(glGetUniformLocation(shaderProgram, "startpos"), -5,1);
+            glUniform1i(glGetUniformLocation(shaderProgram, "rowsize"), 4);
+            glUniform1i(glGetUniformLocation(shaderProgram, "startid"), 200);
+
+            glDrawArrays(GL_POINTS, 200, 16);
+
+            glUniform2i(glGetUniformLocation(shaderProgram, "startpos"), +11,1);
+            glUniform1i(glGetUniformLocation(shaderProgram, "rowsize"), 4);
+            glUniform1i(glGetUniformLocation(shaderProgram, "startid"), 216);
+            glDrawArrays(GL_POINTS, 216, 16);
 
 
 
@@ -1832,6 +1806,7 @@ public:
 
             //GLenum err = glGetError();
             //if (err != GL_NO_ERROR) std::cout << "OpenGL Error: " << err << std::endl;
+
             glfwSwapBuffers(window);
 
 
