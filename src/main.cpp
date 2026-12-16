@@ -1625,25 +1625,27 @@ public:
 
 
         glfwSwapBuffers(window);
+        Timer t("Loop, main",0);
         while (!glfwWindowShouldClose(window)) {
-
 
 
             if (ma_sound_at_end(&music)) {
                 music_ptr = (music_ptr + 1) % songs.size();
                 play_music(songs.at(music_ptr));
             }
+            t.time("Reset Audio");
 
             handle_input();
-
+            t.time("Handle Input");
 
             game.run(glfwGetTime());
-
+            t.time("Run Game");
 
             if (level != game.level) {
                 new_image(game.level);
                 level = game.level;
             }
+            t.time("New image Loaded");
 
 
 
@@ -1667,7 +1669,7 @@ public:
                 glBindBuffer(GL_ARRAY_BUFFER, bgfancyVBO);
                 glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
             }
-
+            t.time("Draw Backgr");
 
 
             sq = game.squares();
@@ -1702,6 +1704,7 @@ public:
             glUniform1i(glGetUniformLocation(shaderProgram, "startid"), 216);
             glDrawArrays(GL_POINTS, 216, 16);
 
+            t.time("Draw Squares");
 
 
             if (game.gamestate == NOT_STARTED || game_started_time - glfwGetTime() > -2.0) {
@@ -1751,6 +1754,7 @@ public:
 
             }
 
+            t.time("Draw Font");
 
 
             if (game.shards.size() > 0) {
@@ -1767,6 +1771,7 @@ public:
                 glDrawArraysInstanced(GL_POINTS, 0, 8,game.shards.size());
             }
 
+            t.time("Draw Shards");
 
 
             if (game.gamestate != NOT_STARTED) {
@@ -1775,15 +1780,17 @@ public:
                 glBindVertexArray(charVAO);
                 glBindBuffer(GL_ARRAY_BUFFER,charVBO);
                 glBufferData(GL_ARRAY_BUFFER, textdata.size() * sizeof(int), textdata.data(), GL_DYNAMIC_DRAW);
-
                 glDrawArrays(GL_POINTS, 0, textdata.size()/ 3);
 
 
                 std::string score = std::to_string(game.score);
                 std::string level = std::to_string(game.level);
                 std::string lines = std::to_string(game.lines_cleared);
+
+
+
                 txt.clear();
-                txt =  generate_text(score.data(), 6, -12);
+                txt  =  generate_text(score.data(), 6, -12);
 
                 std::vector<int> tmp = generate_text(level.data(), 6, -15);
                 txt.insert(txt.begin(),tmp.begin(),tmp.end());
@@ -1803,17 +1810,21 @@ public:
 
                 glDrawArrays(GL_POINTS, 0, txt.size()/ 3);
             }
+            t.time("Draw Chars");
 
             //GLenum err = glGetError();
             //if (err != GL_NO_ERROR) std::cout << "OpenGL Error: " << err << std::endl;
 
             glfwSwapBuffers(window);
 
+            t.time("Swap Buffers");
 
             glfwPollEvents();
 
-
+            t.time("Poll Events");
+            putchar('\n');
             //framecount++;
+            //printf("FPS: %lf\n", framecount / glfwGetTime());
 
         }
     }

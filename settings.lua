@@ -2,7 +2,7 @@
 --SCREEN - IMPLIMENTED
 SCREEN_WIDTH = 0 --1920
 SCREEN_HEIGHT =  0 --1080
-FULLSCREEN = false
+FULLSCREEN = true
 
 VSYNC = true; -- NEEDS TO BE IMPLEMENTED
 
@@ -40,7 +40,7 @@ end
 --SCORING AND LEVEL
 
 function POINTS_REQUIRED(level)  --IMPLIMENTED
-return 1000 * level
+return 100 * level
 end
 
 
