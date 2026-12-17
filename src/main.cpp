@@ -2,6 +2,8 @@
 #include<cstdio>
 #include<array>
 #include <cstdlib>
+#include <iostream>
+#include <ostream>
 #include <string>
 #include <unordered_map>
 #include <deque>
@@ -12,6 +14,7 @@
 #include <random>
 #define STB_IMAGE_IMPLEMENTATION
 #include<stb/stb_image.h>
+#include<stdio.h>
 #ifdef FLATPAK
 #include <lua.hpp>
 #else
@@ -20,6 +23,7 @@
 #include<miniaudio.h>
 #include "loaders.h"
 #include<cstring>
+
 class Timer {
     private:
         std::chrono::time_point<std::chrono::high_resolution_clock> starttime;
@@ -32,7 +36,7 @@ class Timer {
             const std::chrono::duration<double> diff = end - last;
             last = end;
 
-            printf("Timer::timer(%s)\t%lfms\n", name, diff.count() * 1000);
+            //printf("Timer::timer(%s)\t%lfms\n", name, diff.count() * 1000);
         }
 
 
@@ -1183,7 +1187,7 @@ public:
 
         glfwSetKeyCallback(window, key_callback);
         glfwMakeContextCurrent(window);
-        glfwSwapInterval(0); //VSYNC
+        glfwSwapInterval(1); //VSYNC
         glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
         int width, height;
         glfwGetFramebufferSize(window, &width, &height);
@@ -1228,11 +1232,6 @@ public:
 
 
         } ();
-
-
-        //static image names
-
-
         std::string filename = std::string(filenames.at(level % filenames.size()));
 
         if (filename.substr(filename.length()-4, filename.length()) == std::basic_string("glsl")) {
@@ -1271,18 +1270,13 @@ public:
             if (glfwGetKey(window, key) == GLFW_PRESS)
                 return true;
         }
-
-
         if (GLFW_TRUE == glfwJoystickPresent(GLFW_JOYSTICK_1)) {
             int count;
             const unsigned char* buttons = glfwGetJoystickButtons(GLFW_JOYSTICK_1, &count);
-
             for (int i = 0; i < 20; i++) {
                 if (buttons[i] == GLFW_PRESS) return true;
             }
-
         }
-
         return false;
     }
 
@@ -1292,7 +1286,6 @@ public:
     void handle_input() {
         static double next_right;
         static double next_left;
-
 
         static bool right_pressed = false;
         static bool left_pressed = false;
@@ -1307,7 +1300,6 @@ public:
 
         static double restart_time = 0.0;
 
-
         GLFWgamepadstate state;
 
         int present = GLFW_TRUE == glfwJoystickPresent(GLFW_JOYSTICK_1);
@@ -1316,7 +1308,6 @@ public:
         //if (present) printf("Joystick present!\n");
         const unsigned char empty[20] = {};
         const unsigned char* buttons = present ? glfwGetJoystickButtons(GLFW_JOYSTICK_1, &count): empty;
-
 
         // 0 -> A
         // 1 -> B
@@ -1333,10 +1324,6 @@ public:
         // 12 -> RIGHT
         // 13 -> DOWN
         // 14 -> LEFT
-
-
-
-
 
         if (game.gamestate == NOT_STARTED && anyKeyPressed() && glfwGetTime() - restart_time > 1.0) {game.gamestate = RUNNING; game_started_time = glfwGetTime();}
 
@@ -1448,10 +1435,20 @@ public:
     unsigned int fontVAO;
     unsigned int fontVBO; //Vertex Buffer Object
 
+
+    unsigned int textVAO;
+    unsigned int textVBO;
+
     unsigned int bgfancyProgram = 0;
     double bgfancystarttime = 0;
 
     void loop() {
+
+
+
+
+
+
         glGenVertexArrays(1, &shardVAO);
         glBindVertexArray(shardVAO);
         glGenBuffers(1, &shardVBO);
@@ -1480,14 +1477,10 @@ public:
         glGenBuffers(1, &VBO);
         glBindBuffer(GL_ARRAY_BUFFER, VBO);
         glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_DYNAMIC_DRAW); //DYNAMIC DRAW later
-
         unsigned int shaderProgram = compose_program("shaders/blocks/vertex.glsl", "shaders/blocks/geometry.glsl","shaders/blocks/fragment.glsl", true).value();
         glUseProgram(shaderProgram);
-
         glVertexAttribIPointer(0, 1, GL_BYTE, 1 * sizeof(int8_t), (void*) 0);
-        //glVertexAttribIPointer(1, 1, GL_BYTE, 3 * sizeof(int8_t), (void*) (2 * sizeof(int8_t)));
         glEnableVertexAttribArray(0);
-        //glEnableVertexAttribArray(1);
 
 
         glGenVertexArrays(1, &bgVAO);
@@ -1506,24 +1499,44 @@ public:
         glBindBuffer(GL_ARRAY_BUFFER, bgfancyVBO);
         glBufferData(GL_ARRAY_BUFFER, sizeof(bgvertices), bgvertices, GL_DYNAMIC_DRAW);
 
-
-
         new_image(0);
 
+
+        glGenVertexArrays(1, &textVAO);
+        glBindVertexArray(textVAO);
+        glGenBuffers(1, &textVBO);
+        glBindBuffer(GL_ARRAY_BUFFER,textVBO);
+        glBufferData(GL_ARRAY_BUFFER, sizeof("WHY AINT THIS WORKING"), "WHY AINT THIS WORKING", GL_DYNAMIC_DRAW);
+        unsigned int textProgram = compose_program("shaders/text/vertex.glsl", "shaders/text/geometry.glsl", "shaders/text/fragment.glsl").value();
+        glVertexAttribIPointer(0, 1, GL_BYTE, sizeof(char), (void*) 0);
+        glEnableVertexAttribArray(0);
+
+
+        int width, height, nrChannels;
+        unsigned char *data = stbi_load("assets/basic_font.png", &width, &height, &nrChannels, STBI_grey);
+
+
+        unsigned int texttexture;
+        glGenTextures(1, &texttexture);
+        glActiveTexture(GL_TEXTURE2);
+        glBindTexture(GL_TEXTURE_2D, texttexture);
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, width, height, 0, GL_RED, GL_UNSIGNED_BYTE, data);
+        glGenerateMipmap(GL_TEXTURE_2D);
+        stbi_image_free(data);
+        glUniform1i(glGetUniformLocation(textProgram, "textTexture"),2);
 
 
         glGenVertexArrays(1, &charVAO);
         glBindVertexArray(charVAO);
-        int charvertices[18] {0,0,'P',1,0,'o',2,0,'c',3,0,'k',4,0,'e',5,0,'t'};
         glGenBuffers(1, &charVBO);
         glBindBuffer(GL_ARRAY_BUFFER, charVBO);
-        glBufferData(GL_ARRAY_BUFFER, sizeof(charvertices), charvertices, GL_DYNAMIC_DRAW); //DYNAMIC DRAW later
         unsigned int charProgram = compose_program("shaders/characters/vertex.glsl","shaders/characters/geometry.glsl","shaders/characters/fragment.glsl").value();
-
         glVertexAttribIPointer(0, 2, GL_INT, 3 * sizeof(int), (void*) 0);
         glVertexAttribIPointer(1, 1, GL_INT, 3 * sizeof(int), (void*) (2 * sizeof(int)));//Position Attribute
         glEnableVertexAttribArray(0);
         glEnableVertexAttribArray(1);
+
 
         struct mcol charimage_data = load_image("assets/processed/font.bin").value();
         unsigned int chartexture;
@@ -1706,6 +1719,28 @@ public:
 
             t.time("Draw Squares");
 
+            glUseProgram(textProgram);
+            glBindVertexArray(textVAO);
+            glBindBuffer(GL_ARRAY_BUFFER, textVBO);
+
+
+            glActiveTexture(GL_TEXTURE2);
+            glBindTexture(GL_TEXTURE_2D, texttexture);
+
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+
+            glUniform1f(glGetUniformLocation(textProgram, "aspect_ratio"), get_aspect_ratio());
+            glUniform2f(glGetUniformLocation(textProgram, "startpos"), -1.0,0.0);
+            glUniform1f(glGetUniformLocation(textProgram, "size"), 0.1);
+            glUniform1i(glGetUniformLocation(textProgram, "textTexture"),2);
+
+            glDrawArrays(GL_POINTS, 0, 6); //draw first 6 chars
+
+
+            t.time("Draw Text");
+
+
 
             if (game.gamestate == NOT_STARTED || game_started_time - glfwGetTime() > -2.0) {
                 glUseProgram(fontProgram);
@@ -1775,45 +1810,33 @@ public:
 
 
             if (game.gamestate != NOT_STARTED) {
+
                 glUseProgram(charProgram);
+                glUniform1f(glGetUniformLocation(charProgram, "aspect_ratio"), get_aspect_ratio());
                 glUniform1i(glGetUniformLocation(charProgram, "ourTexture"),2);
+
                 glBindVertexArray(charVAO);
                 glBindBuffer(GL_ARRAY_BUFFER,charVBO);
                 glBufferData(GL_ARRAY_BUFFER, textdata.size() * sizeof(int), textdata.data(), GL_DYNAMIC_DRAW);
                 glDrawArrays(GL_POINTS, 0, textdata.size()/ 3);
 
-
                 std::string score = std::to_string(game.score);
                 std::string level = std::to_string(game.level);
                 std::string lines = std::to_string(game.lines_cleared);
 
-
-
-                txt.clear();
                 txt  =  generate_text(score.data(), 6, -12);
-
                 std::vector<int> tmp = generate_text(level.data(), 6, -15);
                 txt.insert(txt.begin(),tmp.begin(),tmp.end());
-
-
                 tmp = generate_text(lines.data(), 6, -18);
                 txt.insert(txt.begin(),tmp.begin(),tmp.end());
 
-
-                glUseProgram(charProgram);
-                glUniform1i(glGetUniformLocation(charProgram, "ourTexture"),2);
-                glBindVertexArray(charVAO);
-                glBindBuffer(GL_ARRAY_BUFFER,charVBO);
-                glBufferData(GL_ARRAY_BUFFER, textdata.size() * sizeof(int), txt.data(), GL_DYNAMIC_DRAW);
-                glUniform1f(glGetUniformLocation(charProgram, "aspect_ratio"), get_aspect_ratio());
-
-
+                glBufferData(GL_ARRAY_BUFFER, txt.size() * sizeof(int), txt.data(), GL_DYNAMIC_DRAW);
                 glDrawArrays(GL_POINTS, 0, txt.size()/ 3);
             }
             t.time("Draw Chars");
 
-            //GLenum err = glGetError();
-            //if (err != GL_NO_ERROR) std::cout << "OpenGL Error: " << err << std::endl;
+            GLenum err = glGetError();
+            if (err != GL_NO_ERROR) std::cout << "OpenGL Error: " << err << std::endl;
 
             glfwSwapBuffers(window);
 
@@ -1822,7 +1845,7 @@ public:
             glfwPollEvents();
 
             t.time("Poll Events");
-            putchar('\n');
+            //putchar('\n');
             //framecount++;
             //printf("FPS: %lf\n", framecount / glfwGetTime());
 
