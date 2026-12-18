@@ -1426,7 +1426,7 @@ public:
 
 
     unsigned int charVAO;
-    unsigned int charVBO; //Vertex Buffer Object
+
 
 
     unsigned int shardVAO;
@@ -1514,8 +1514,6 @@ public:
 
         int width, height, nrChannels;
         unsigned char *data = stbi_load("assets/basic_font.png", &width, &height, &nrChannels, STBI_grey);
-
-
         unsigned int texttexture;
         glGenTextures(1, &texttexture);
         glActiveTexture(GL_TEXTURE2);
@@ -1526,28 +1524,6 @@ public:
         stbi_image_free(data);
         glUniform1i(glGetUniformLocation(textProgram, "textTexture"),2);
 
-
-        glGenVertexArrays(1, &charVAO);
-        glBindVertexArray(charVAO);
-        glGenBuffers(1, &charVBO);
-        glBindBuffer(GL_ARRAY_BUFFER, charVBO);
-        unsigned int charProgram = compose_program("shaders/characters/vertex.glsl","shaders/characters/geometry.glsl","shaders/characters/fragment.glsl").value();
-        glVertexAttribIPointer(0, 2, GL_INT, 3 * sizeof(int), (void*) 0);
-        glVertexAttribIPointer(1, 1, GL_INT, 3 * sizeof(int), (void*) (2 * sizeof(int)));//Position Attribute
-        glEnableVertexAttribArray(0);
-        glEnableVertexAttribArray(1);
-
-
-        struct mcol charimage_data = load_image("assets/processed/font.bin").value();
-        unsigned int chartexture;
-        glGenTextures(1, &chartexture);
-        glActiveTexture(GL_TEXTURE2);
-        glBindTexture(GL_TEXTURE_2D, chartexture);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, charimage_data.width, charimage_data.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, charimage_data.data);
-        glGenerateMipmap(GL_TEXTURE_2D);
-        delete[] charimage_data.data;
 
 
         std::vector<int> gameOverSQ = generate_font_squares("GAME OVER"); //68
@@ -1719,26 +1695,7 @@ public:
 
             t.time("Draw Squares");
 
-            glUseProgram(textProgram);
-            glBindVertexArray(textVAO);
-            glBindBuffer(GL_ARRAY_BUFFER, textVBO);
 
-
-            glActiveTexture(GL_TEXTURE2);
-            glBindTexture(GL_TEXTURE_2D, texttexture);
-
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-
-            glUniform1f(glGetUniformLocation(textProgram, "aspect_ratio"), get_aspect_ratio());
-            glUniform2f(glGetUniformLocation(textProgram, "startpos"), -1.0,0.0);
-            glUniform1f(glGetUniformLocation(textProgram, "size"), 0.1);
-            glUniform1i(glGetUniformLocation(textProgram, "textTexture"),2);
-
-            glDrawArrays(GL_POINTS, 0, 6); //draw first 6 chars
-
-
-            t.time("Draw Text");
 
 
 
@@ -1811,29 +1768,53 @@ public:
 
             if (game.gamestate != NOT_STARTED) {
 
-                glUseProgram(charProgram);
-                glUniform1f(glGetUniformLocation(charProgram, "aspect_ratio"), get_aspect_ratio());
-                glUniform1i(glGetUniformLocation(charProgram, "ourTexture"),2);
+            glUseProgram(textProgram);
+            glBindVertexArray(textVAO);
+            glBindBuffer(GL_ARRAY_BUFFER, textVBO);
 
-                glBindVertexArray(charVAO);
-                glBindBuffer(GL_ARRAY_BUFFER,charVBO);
-                glBufferData(GL_ARRAY_BUFFER, textdata.size() * sizeof(int), textdata.data(), GL_DYNAMIC_DRAW);
-                glDrawArrays(GL_POINTS, 0, textdata.size()/ 3);
 
-                std::string score = std::to_string(game.score);
-                std::string level = std::to_string(game.level);
-                std::string lines = std::to_string(game.lines_cleared);
+            glActiveTexture(GL_TEXTURE2);
+            glBindTexture(GL_TEXTURE_2D, texttexture);
 
-                txt  =  generate_text(score.data(), 6, -12);
-                std::vector<int> tmp = generate_text(level.data(), 6, -15);
-                txt.insert(txt.begin(),tmp.begin(),tmp.end());
-                tmp = generate_text(lines.data(), 6, -18);
-                txt.insert(txt.begin(),tmp.begin(),tmp.end());
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 
-                glBufferData(GL_ARRAY_BUFFER, txt.size() * sizeof(int), txt.data(), GL_DYNAMIC_DRAW);
-                glDrawArrays(GL_POINTS, 0, txt.size()/ 3);
+            glUniform1f(glGetUniformLocation(textProgram, "aspect_ratio"), get_aspect_ratio());
+            glUniform2f(glGetUniformLocation(textProgram, "startpos"), -1.0,-1.0+0.225 *get_aspect_ratio());
+            glUniform1f(glGetUniformLocation(textProgram, "size"), 0.05);
+            glUniform1i(glGetUniformLocation(textProgram, "textTexture"),2);
+
+
+            std::string score = std::string("SCORE ").append(std::to_string(game.score));
+            std::string level = std::string("LEVEL ").append(std::to_string(game.level));
+            std::string lines = std::string("LINES ").append(std::to_string(game.lines_cleared));
+
+            glBufferData(GL_ARRAY_BUFFER, score.size(), score.data(), GL_DYNAMIC_DRAW);
+            glDrawArrays(GL_POINTS, 0, score.length());
+            glUniform2f(glGetUniformLocation(textProgram, "startpos"), -1.0, -1 + 0.075 * get_aspect_ratio());
+
+            glBufferData(GL_ARRAY_BUFFER, level.size(), level.data(), GL_DYNAMIC_DRAW);
+            glDrawArrays(GL_POINTS, 0, level.length());
+
+            glUniform2f(glGetUniformLocation(textProgram, "startpos"), -1.0,- 1 + 0.150 * get_aspect_ratio());
+
+            glBufferData(GL_ARRAY_BUFFER, lines.size(), lines.data(), GL_DYNAMIC_DRAW);
+
+
+
+            glDrawArrays(GL_POINTS, 0, lines.length());
+
+            t.time("Draw Text");
+
+
             }
-            t.time("Draw Chars");
+
+
+
+// I HAVE NO IDEA WHY THIS HAS TO BE HERE IF THIS IS NOT HERE EVERYTHING BREAKS ?????????????
+            glBindVertexArray(charVAO); //Causes error 1282
+
+
 
             GLenum err = glGetError();
             if (err != GL_NO_ERROR) std::cout << "OpenGL Error: " << err << std::endl;
@@ -1845,9 +1826,7 @@ public:
             glfwPollEvents();
 
             t.time("Poll Events");
-            //putchar('\n');
-            //framecount++;
-            //printf("FPS: %lf\n", framecount / glfwGetTime());
+
 
         }
     }

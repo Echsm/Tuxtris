@@ -13,8 +13,8 @@ uniform float size;
 
 
 void main() {
-    float charxsize = 1.0/43.0;
-    int x1 = (char[0] - 48);
+    float charxsize = 1.0/59.0;
+    int x1 = (char[0] - 32);
     int x2 = x1 + 1;
 
     float fx1 = x1 * charxsize;
