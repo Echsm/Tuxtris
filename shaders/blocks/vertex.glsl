@@ -3,7 +3,7 @@
 
 //layout (location = 0) in ivec2 position;
 layout (location = 0) in int type;
-
+layout (location = 1) in int animation;
 
 flat out int piece_type;
 
@@ -29,8 +29,10 @@ void main() {
     float size_x = size_y / aspect_ratio;
 
 
+
+
     gl_Position = vec4(
-        size_x *(posx + startpos.x - 4.5),//(2.0 * (position.x/10.0)  - 1.0) * (9.0/32.0) + (2.0/10.0/2.0),
+         0.05 * sin(2. * 3.141 * animation / 256.) + size_x *(posx + startpos.x - 4.5),//(2.0 * (position.x/10.0)  - 1.0) * (9.0/32.0) + (2.0/10.0/2.0),
         -size_y * (posy + startpos.y + 0.5) + 1.0,//-(2.0* (position.y-2)/20.0-1.0  +  (2.0/20.0/2.0)),
         0.0,
         1.0

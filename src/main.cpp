@@ -180,9 +180,6 @@ std::unordered_map<char, std::vector<char>> font_bitmaps = {
     }}
 };
 
-
-
-
 std::vector<int> generate_font_squares(const char * text) {
         std::vector<int> out;
         int offset = 0;
@@ -213,9 +210,6 @@ std::vector<int> generate_font_squares(const char * text) {
         return out;
 }
 
-
-
-
 ma_engine soundengine;
 lua_State* LS;
 
@@ -245,8 +239,8 @@ void play_music(const char *file) {
 enum gamestates {NOT_STARTED, RUNNING, BLOCK_OUT, PAUSED};
 enum pieces {I = 1,J,L,O,S,T,Z};
 enum piece_generation {RANDOM, SEVENBAG,TGM, TGM2, TGM3}; //Implemented bis auf TGM3
-enum lock_delay_systems {NO_DELAY, GRAVITY, ENTRY_RESET, MOVE_RESET, STEP_RESET}; //Implemented
-enum rotation_systems {ARIKA, NINTENDO_RIGHT_HANDED, NINTENDO_LEFT_HANDED, ORIGINAL, SEGA, SUPER, TETRIS64}; //implemented, noch keine Daten
+enum lock_delay_systems {NO_DELAY, GRAVITY, ENTRY_RESET, MOVE_RESET, STEP_RESET};
+enum rotation_systems {ARIKA, NINTENDO_RIGHT_HANDED, NINTENDO_LEFT_HANDED, ORIGINAL, SEGA, SUPER, TETRIS64};
 
 struct ivec2 {
     int x;
@@ -938,13 +932,14 @@ class Game {
             if (piece_is_out_of_bounds() || piece_collides()) {active_piece.column--; return;}
             if (lock_delay_system == MOVE_RESET) lock_delay_timer = lock_delay;
         }
-        std::array<int8_t, 232> squares() {
-
+        std::array<u_int8_t, 464> squares() {
+            u_int8_t time = (u_int8_t)(glfwGetTime() * 256) % 256;
             //std::vector<int> out = {};
-            std::array<int8_t, 232> out = {};
+            std::array<u_int8_t, 464> out = {};
 
 
             memcpy(out.data(), &field.at(2) , 200);
+            memset(&out.at(232), time, 232);
             int idx = 0;
 
             if (gamestate == NOT_STARTED) return out;
@@ -1479,8 +1474,11 @@ public:
         glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_DYNAMIC_DRAW); //DYNAMIC DRAW later
         unsigned int shaderProgram = compose_program("shaders/blocks/vertex.glsl", "shaders/blocks/geometry.glsl","shaders/blocks/fragment.glsl", true).value();
         glUseProgram(shaderProgram);
-        glVertexAttribIPointer(0, 1, GL_BYTE, 1 * sizeof(int8_t), (void*) 0);
+        glVertexAttribIPointer(0, 1, GL_UNSIGNED_BYTE, 1 * sizeof(u_int8_t), (void*) 0);
+        glVertexAttribIPointer(1, 1, GL_UNSIGNED_BYTE, 1 * sizeof(u_int8_t), (void*) 232);
+
         glEnableVertexAttribArray(0);
+        glEnableVertexAttribArray(1);
 
 
         glGenVertexArrays(1, &bgVAO);
@@ -1548,7 +1546,7 @@ public:
 
 
         //std::vector<int> sq;
-        std::array<int8_t, 232> sq;
+        std::array<u_int8_t, 464> sq;
 
         std::vector<int> txt;
 
